@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Class Routine Builder</title>
+
+  <style>
+    /* Basic page style */
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2d6a4f;
+    }
+
+    /* Two-column layout */
+    .page {
+      display: flex;
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Left panel */
+    .left-panel {
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px;
+      width: 220px;
+      flex-shrink: 0;
+    }
+
+    /* Right panel */
+    .right-panel {
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    /* Form inputs */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 10px;
+      color: #444;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 7px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+
+    /* Buttons */
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .btn-green  { background: #2d6a4f; color: white; width: 100%; }
+    .btn-blue   { background: #2563eb; color: white; }
+    .btn-red    { background: #dc2626; color: white; }
+    .btn-gray   { background: #e5e7eb; color: #333; }
+
+    /* Course list */
+    .course-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      margin-top: 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      border-left: 4px solid;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: #888;
+      padding: 0 4px;
+      margin: 0;
+    }
+    .remove-btn:hover { color: #dc2626; }
+
+    /* Table styles */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 600px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      text-align: center;
+      font-size: 12px;
+      padding: 4px;
+    }
+
+    th {
+      background: #f5f5f5;
+      font-weight: bold;
+      padding: 8px;
+    }
+
+    td.day-cell {
+      background: #f5f5f5;
+      font-weight: bold;
+      width: 80px;
+    }
+
+    /* Empty slot (clickable) */
+    td.empty-slot {
+      cursor: pointer;
+      color: #aaa;
+      font-size: 18px;
+      height: 55px;
+    }
+    td.empty-slot:hover {
+      background: #d1fae5;
+      color: #2d6a4f;
+    }
+
+    /* Filled slot */
+    td.filled-slot {
+      height: 55px;
+      padding: 4px 6px;
+      vertical-align: middle;
+      cursor: pointer;
+      border-left: 4px solid;
+    }
+    td.filled-slot:hover { filter: brightness(0.95); }
+
+    .slot-name { font-weight: bold; font-size: 12px; }
+    .slot-info { font-size: 10px; color: #555; }
+
+    /* Modal popup */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: white;
+      border-radius: 10px;
+      padding: 24px;
+      width: 280px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .modal-box h3 { margin: 0 0 4px; }
+    .modal-box p  { color: #888; font-size: 13px; margin: 0 0 12px; }
+
+    .modal-box select {
+      width: 100%;
+      padding: 7px;
+      font-size: 13px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-top: 4px;
+      box-sizing: border-box;
+    }
+
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-actions button { flex: 1; }
+
+    /* Toast message */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1a1a2e;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      display: none;
+      z-index: 20;
+    }
+
+    /* Stats bar */
+    .stats {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .stats b { color: #2d6a4f; }
+
+    hr { border: none; border-top: 1px solid #e0e0e0; margin: 14px 0; }
+
+    @media print {
+      .left-panel, .no-print { display: none !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>📅 Class Routine Builder</h1>
+
+<div class="page">
+
+  <!-- LEFT: Add courses -->
+  <div class="left-panel">
+    <b>Add a Course</b>
+
+    <label>Course Name</label>
+    <input type="text" id="inp-name" placeholder="e.g. Soil Mechanics" />
+
+    <label>Course Code</label>
+    <input type="text" id="inp-code" placeholder="e.g. CE-341" />
+
+    <label>Teacher (optional)</label>
+    <input type="text" id="inp-teacher" placeholder="e.g. Dr. Rahman" />
+
+    <button class="btn-green" onclick="addCourse()">+ Add Course</button>
+
+    <hr />
+
+    <b>Your Courses</b>
+    <div id="course-list">
+      <p style="color:#aaa;font-size:13px;">No courses yet.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT: Timetable -->
+  <div class="right-panel">
+    <div class="stats no-print">
+      Total classes scheduled: <b id="stat-count">0</b>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-bottom:12px;" class="no-print">
+      <button class="btn-blue" onclick="window.print()">🖨 Print</button>
+      <button class="btn-red"  onclick="clearAll()">🗑 Clear All</button>
+    </div>
+
+    <table id="timetable"></table>
+  </div>
+
+</div>
+
+<!-- Modal popup for assigning a course to a slot -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <h3>Assign Course</h3>
+    <p id="modal-label">Day · Time</p>
+
+    <label>Choose Course</label>
+    <select id="modal-select"></select>
+
+    <label>Room (optional)</label>
+    <input type="text" id="modal-room" placeholder="e.g. Room 204" />
+
+    <div class="modal-actions">
+      <button class="btn-green" onclick="assignSlot()">✅ Assign</button>
+      <button class="btn-gray"  onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<script>
+
+  // ──────────────────────────────────────────────
+  // DATA: Days, Times, Colors
+  // ──────────────────────────────────────────────
+
+  var DAYS  = ['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday'];
+
+  var TIMES = ['8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM'];
+
+  // Simple background/border colors for courses
+  var COLORS = [
+    { bg: '#dcfce7', border: '#22c55e' },
+    { bg: '#dbeafe', border: '#3b82f6' },
+    { bg: '#fce7f3', border: '#ec4899' },
+    { bg: '#ffedd5', border: '#f97316' },
+    { bg: '#ede9fe', border: '#8b5cf6' },
+    { bg: '#cffafe', border: '#06b6d4' },
+    { bg: '#fef9c3', border: '#eab308' },
+    { bg: '#fee2e2', border: '#ef4444' },
+  ];
+
+  // ──────────────────────────────────────────────
+  // STATE: courses list and slot assignments
+  // ──────────────────────────────────────────────
+
+  var courses     = [];   // array of course objects
+  var slots       = {};   // key = "Day-TimeIndex", value = { courseIndex, room }
+  var nextId      = 0;    // gives each course a unique number
+  var colorCount  = 0;    // cycles through colors
+
+  // Which slot is currently being assigned (used by modal)
+  var currentKey  = null;
+
+  // ──────────────────────────────────────────────
+  // BUILD THE TABLE
+  // ──────────────────────────────────────────────
+
+  function buildTable() {
+    var table = document.getElementById('timetable');
+    var html  = '';
+
+    // Header row with time labels
+    html += '<tr><th></th>';
+    for (var t = 0; t < TIMES.length; t++) {
+      html += '<th>' + TIMES[t] + '</th>';
+    }
+    html += '</tr>';
+
+    // One row per day
+    for (var d = 0; d < DAYS.length; d++) {
+      html += '<tr>';
+      html += '<td class="day-cell">' + DAYS[d] + '</td>';
+
+      for (var t = 0; t < TIMES.length; t++) {
+        var key = DAYS[d] + '-' + t;
+
+        if (slots[key] !== undefined) {
+          // Slot has a course assigned — show it
+          var s  = slots[key];
+          var c  = courses[s.courseIndex];
+          var cl = COLORS[c.colorId % COLORS.length];
+
+          html += '<td class="filled-slot"'
+               +  ' style="background:' + cl.bg + ';border-left-color:' + cl.border + ';"'
+               +  ' onclick="openModal(\'' + key + '\')">'
+               +  '<div class="slot-name">' + c.name + '</div>'
+               +  '<div class="slot-info">'
+               +    (c.code ? c.code : '')
+               +    (c.teacher ? ' · ' + c.teacher : '')
+               +    (s.room ? '<br>📍 ' + s.room : '')
+               +  '</div>'
+               +  '</td>';
+
+        } else {
+          // Slot is empty — show a clickable "+"
+          html += '<td class="empty-slot" onclick="openModal(\'' + key + '\')" title="Click to assign">+</td>';
+        }
+      }
+
+      html += '</tr>';
+    }
+
+    table.innerHTML = html;
+    updateStats();
+  }
+
+  // ──────────────────────────────────────────────
+  // ADD A COURSE
+  // ──────────────────────────────────────────────
+
+  function addCourse() {
+    var name    = document.getElementById('inp-name').value.trim();
+    var code    = document.getElementById('inp-code').value.trim();
+    var teacher = document.getElementById('inp-teacher').value.trim();
+
+    if (name === '') {
+      showToast('⚠️ Please enter a course name!');
+      return;
+    }
+
+    // Add to array
+    courses.push({
+      id:      nextId,
+      name:    name,
+      code:    code,
+      teacher: teacher,
+      colorId: colorCount
+    });
+
+    nextId++;
+    colorCount++;
+
+    // Clear inputs
+    document.getElementById('inp-name').value    = '';
+    document.getElementById('inp-code').value    = '';
+    document.getElementById('inp-teacher').value = '';
+
+    renderCourseList();
+    buildTable();
+    showToast('✅ Course added!');
+  }
+
+  // ──────────────────────────────────────────────
+  // SHOW COURSES IN LEFT PANEL
+  // ──────────────────────────────────────────────
+
+  function renderCourseList() {
+    var list = document.getElementById('course-list');
+
+    if (courses.length === 0) {
+      list.innerHTML = '<p style="color:#aaa;font-size:13px;">No courses yet.</p>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < courses.length; i++) {
+      var c  = courses[i];
+      var cl = COLORS[c.colorId % COLORS.length];
+
+      html += '<div class="course-item" style="background:' + cl.bg + ';border-color:' + cl.border + ';">'
+           +  '<div>'
+           +    '<div style="font-weight:bold;font-size:13px;">' + c.name + '</div>'
+           +    '<div style="font-size:11px;color:#666;">'
+           +      (c.code ? c.code : '')
+           +      (c.teacher ? ' · ' + c.teacher : '')
+           +    '</div>'
+           +  '</div>'
+           +  '<button class="remove-btn" onclick="removeCourse(' + i + ')">×</button>'
+           +  '</div>';
+    }
+
+    list.innerHTML = html;
+  }
+
+  // ──────────────────────────────────────────────
+  // REMOVE A COURSE
+  // ──────────────────────────────────────────────
+
+  function removeCourse(index) {
+    var removedId = courses[index].id;
+    courses.splice(index, 1);   // remove from array
+
+    // Also remove any slots that used this course
+    for (var key in slots) {
+      if (courses[slots[key].courseIndex] === undefined ||
+          courses[slots[key].courseIndex].id === removedId) {
+        delete slots[key];
+      }
+    }
+
+    // Re-index slots (since course indexes shifted)
+    rebuildSlotIndexes();
+
+    renderCourseList();
+    buildTable();
+    showToast('🗑 Course removed.');
+  }
+
+  // After removing a course, fix courseIndex values in slots
+  function rebuildSlotIndexes() {
+    for (var key in slots) {
+      var s = slots[key];
+      // Find the course by id
+      var found = false;
+      for (var i = 0; i < courses.length; i++) {
+        if (courses[i].id === s.courseId) {
+          s.courseIndex = i;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        delete slots[key];
+      }
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // MODAL: Open / Close / Assign
+  // ──────────────────────────────────────────────
+
+  function openModal(key) {
+    if (courses.length === 0) {
+      showToast('⚠️ Add a course first!');
+      return;
+    }
+
+    currentKey = key;
+
+    // Show day and time in modal
+    var parts = key.split('-');
+    var day   = parts[0];
+    var tIdx  = parseInt(parts[1]);
+    document.getElementById('modal-label').textContent = day + ' · ' + TIMES[tIdx];
+
+    // Fill dropdown with courses
+    var sel  = document.getElementById('modal-select');
+    var html = '';
+    for (var i = 0; i < courses.length; i++) {
+      html += '<option value="' + i + '">'
+           +  courses[i].name
+           +  (courses[i].code ? ' (' + courses[i].code + ')' : '')
+           +  '</option>';
+    }
+    sel.innerHTML = html;
+
+    // If slot already has a course, pre-select it
+    if (slots[key] !== undefined) {
+      sel.value = slots[key].courseIndex;
+      document.getElementById('modal-room').value = slots[key].room || '';
+    } else {
+      document.getElementById('modal-room').value = '';
+    }
+
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    currentKey = null;
+  }
+
+  function assignSlot() {
+    if (currentKey === null) return;
+
+    var idx  = parseInt(document.getElementById('modal-select').value);
+    var room = document.getElementById('modal-room').value.trim();
+
+    slots[currentKey] = {
+      courseIndex: idx,
+      courseId:    courses[idx].id,   // store id for safety
+      room:        room
+    };
+
+    closeModal();
+    buildTable();
+    showToast('📌 Assigned!');
+  }
+
+  // ──────────────────────────────────────────────
+  // CLEAR ALL SLOTS
+  // ──────────────────────────────────────────────
+
+  function clearAll() {
+    if (Object.keys(slots).length === 0) return;
+    if (confirm('Clear all scheduled classes? (Courses will stay.)')) {
+      slots = {};
+      buildTable();
+      showToast('🗑 All slots cleared.');
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // STATS
+  // ──────────────────────────────────────────────
+
+  function updateStats() {
+    var count = Object.keys(slots).length;
+    document.getElementById('stat-count').textContent = count;
+  }
+
+  // ──────────────────────────────────────────────
+  // TOAST NOTIFICATION
+  // ──────────────────────────────────────────────
+
+  function showToast(msg) {
+    var toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(function() {
+      toast.style.display = 'none';
+    }, 2000);
+  }
+
+  // Close modal when clicking the dark background
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ──────────────────────────────────────────────
+  // START: build the empty table on page load
+  // ──────────────────────────────────────────────
+
+  buildTable();
+
+</script>
+</body>
+</html>
